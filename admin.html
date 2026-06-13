@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Shree Dosaram</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #0a0a0a; color: white; padding: 20px; }
+        
+        .admin-header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 30px; background: #141414; padding: 20px; border-radius: 15px;
+        }
+        .gold-text { color: #ffcc00; }
+
+        /* Tabs Styling */
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; }
+        .tab-btn { 
+            padding: 12px 25px; background: #1a1a1a; border: 1px solid #333; 
+            color: #fff; cursor: pointer; border-radius: 10px; font-weight: 600;
+        }
+        .tab-btn.active { background: #ffcc00; color: #000; border-color: #ffcc00; }
+
+        .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        
+        .order-card { 
+            background: #141414; border-radius: 18px; padding: 20px; 
+            border: 1px solid #222; position: relative; animation: fadeIn 0.3s ease;
+        }
+        .order-card.completed { opacity: 0.7; border-color: #4CAF50; }
+
+        .status-tag { 
+            position: absolute; top: 20px; right: 20px; font-size: 0.7rem; 
+            padding: 4px 12px; border-radius: 20px; font-weight: 800; text-transform: uppercase;
+        }
+        .status-pending { background: #ffcc00; color: #000; }
+        .status-done { background: #4CAF50; color: #fff; }
+
+        .item-row { display: flex; justify-content: space-between; font-size: 0.9rem; color: #aaa; margin-bottom: 5px; }
+        .total-box { 
+            margin-top: 15px; padding-top: 15px; border-top: 1px dashed #333; 
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .action-btn { 
+            width: 100%; padding: 12px; border: none; border-radius: 10px; 
+            cursor: pointer; font-weight: 700; margin-top: 15px; transition: 0.3s;
+        }
+        .complete-btn { background: #4CAF50; color: white; }
+        .reopen-btn { background: #555; color: white; }
+        .delete-btn { background: #ff4444; color: white; width: auto; padding: 5px 15px; margin-top: 10px;}
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="admin-header">
+        <h1>Shree Dosaram <span class="gold-text">Kitchen</span></h1>
+        <div>
+            <span id="orderCount" class="gold-text">0</span> Orders Found
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('Pending', this)">Live Orders</button>
+        <button class="tab-btn" onclick="switchTab('Completed', this)">History (Completed)</button>
+    </div>
+
+    <div class="orders-grid" id="ordersList">
+        </div>
+
+    <script>
+        let currentFilter = 'Pending';
+
+        function switchTab(status, btn) {
+            currentFilter = status;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            const orders = JSON.parse(localStorage.getItem('shreeDosaramOrders')) || [];
+            
+            // Filter orders based on Tab
+            const filteredOrders = orders.filter(o => o.status === currentFilter);
+            document.getElementById('orderCount').innerText = filteredOrders.length;
+
+            if (filteredOrders.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #444; margin-top: 50px;">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                    <p>No ${currentFilter} orders found.</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = filteredOrders.reverse().map(order => `
+                <div class="order-card ${order.status === 'Completed' ? 'completed' : ''}">
+                    <span class="status-tag ${order.status === 'Pending' ? 'status-pending' : 'status-done'}">
+                        ${order.status}
+                    </span>
+                    
+                    <h3 class="gold-text">${order.customerName}</h3>
+                    <p style="font-size: 0.8rem; color: #888; margin-bottom: 10px;">
+                        <i class="fas fa-clock"></i> ${order.time} | <i class="fas fa-phone"></i> ${order.customerPhone}
+                    </p>
+
+                    <div class="items-box">
+                        ${order.items.map(item => `
+                            <div class="item-row">
+                                <span>${item.name} x ${item.qty}</span>
+                                <span>₹${item.price * item.qty}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="total-box">
+                        <span style="font-size: 0.8rem; color: #ffcc00;">
+                            <i class="fas fa-map-marker-alt"></i> ${order.orderType === 'home' ? 'Delivery' : 'Table'}: ${order.location}
+                        </span>
+                        <strong style="font-size: 1.2rem;">${order.totalAmount}</strong>
+                    </div>
+
+                    ${order.status === 'Pending' 
+                        ? `<button class="action-btn complete-btn" onclick="updateStatus(${order.id}, 'Completed')">Mark as Ready</button>`
+                        : `<button class="action-btn reopen-btn" onclick="updateStatus(${order.id}, 'Pending')">Move back to Live</button>
+                           <button class="delete-btn" onclick="deleteOrder(${order.id})"><i class="fas fa-trash"></i> Delete Forever</button>`
+                    }
+                </div>
+            `).join('');
+        }
+
+        function updateStatus(id, newStatus) {
+            let orders = JSON.parse(localStorage.getItem('shreeDosaramOrders')) || [];
+            const index = orders.findIndex(o => o.id === id);
+            if (index !== -1) {
+                orders[index].status = newStatus;
+                localStorage.setItem('shreeDosaramOrders', JSON.stringify(orders));
+                renderOrders();
+            }
+        }
+
+        function deleteOrder(id) {
+            if(confirm("Bhai, ye order hamesha ke liye delete ho jayega. Pakka?")) {
+                let orders = JSON.parse(localStorage.getItem('shreeDosaramOrders')) || [];
+                orders = orders.filter(o => o.id !== id);
+                localStorage.setItem('shreeDosaramOrders', JSON.stringify(orders));
+                renderOrders();
+            }
+        }
+
+        // Auto reload
+        setInterval(renderOrders, 15000);
+        renderOrders();
+    </script>
+</body>
+</html>

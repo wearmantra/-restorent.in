@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shree Dosaram | Premium South Indian</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">SHREE <span>DOSARAM</span></div>
+        
+        <nav class="desktop-menu">
+            <a href="#" class="active">Home</a>
+            <a href="#">Menu</a>
+            <a href="#">Specials</a>
+            <a href="#">About</a>
+             <a href="admin.html">Admin penal</a>
+            
+            <div class="nav-icons">
+                <a href="#" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge">0</span>
+                </a>
+                <a href="#" class="icon-link login-btn">
+                    <i class="fas fa-user-circle"></i> Login
+                </a>
+            </div>
+
+            <a href="#" class="contact-pill">Contact Us</a>
+        </nav>
+
+        <div class="menu-toggle" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+    </header>
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="fade-in">Authentic <br><span>South Indian</span> Taste</h1>
+            <p>Experience the premium flavors of Mahalaxmi Nagar, Indore. <br>The best crispy dosas and filter coffee await you.</p>
+            <div class="hero-btns">
+            <a href="" class="btn-gold">Order Now</a>
+                <a href="" class="btn-outline">View Menu</a>
+            </div>
+        </div>
+        
+        <div class="glow-1"></div>
+        <div class="glow-2"></div>
+    </section>
+ <section class="menu-section">
+    <div class="container">
+        <h2 class="section-title">Our <span>Specials</span></h2>
+        
+        <div class="product-grid">
+            <div class="food-card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?q=80&w=500" alt="Masala Dosa">
+                    <span class="veg-icon"><i class="fas fa-leaf"></i></span>
+                </div>
+                <div class="card-info">
+                    <div class="title-row">
+                        <h3>Butter Masala Dosa</h3>
+                        <span class="price">₹140</span>
+                    </div>
+                    <p>Crispy golden dosa served with buttery aloo masala and 3 types of chutneys.</p>
+                    <button class="add-to-cart">
+                        <i class="fas fa-shopping-basket"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+
+            <div class="food-card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?q=80&w=500" alt="Idli Sambhar">
+                    <span class="veg-icon"><i class="fas fa-leaf"></i></span>
+                </div>
+                <div class="card-info">
+                    <div class="title-row">
+                        <h3>Ghee Podi Idli</h3>
+                        <span class="price">₹110</span>
+                    </div>
+                    <p>Soft steamed idlis tossed in aromatic ghee and spicy gunpowder podi.</p>
+                    <button class="add-to-cart">
+                        <i class="fas fa-shopping-basket"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+
+            <div class="food-card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1630383249896-bc246558675b?q=80&w=500" alt="Filter Coffee">
+                    <span class="veg-icon"><i class="fas fa-leaf"></i></span>
+                </div>
+                <div class="card-info">
+                    <div class="title-row">
+                        <h3>Filter Coffee</h3>
+                        <span class="price">₹60</span>
+                    </div>
+                    <p>Authentic South Indian strong decoction with frothy hot milk.</p>
+                    <button class="add-to-cart">
+                        <i class="fas fa-shopping-basket"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="cart-overlay" id="cartOverlay">
+    <div class="cart-sidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-bag"></i> My Order</h3>
+            <span class="close-cart" onclick="toggleCart()">&times;</span>
+        </div>
+        
+        <div class="cart-body" id="cartItems">
+            <div class="empty-state">
+                <i class="fas fa-utensils"></i>
+                <p>Your plate is empty!</p>
+            </div>
+        </div>
+
+        <div class="cart-footer">
+            <div class="bill-details">
+                <div class="bill-row">
+                    <span>Subtotal</span>
+                    <span id="cartTotal">₹0</span>
+                </div>
+                <div class="bill-row total">
+                    <span>Grand Total</span>
+                    <span id="grandTotal">₹0</span>
+                </div>
+            </div>
+            <button class="checkout-btn">Confirm Order</button>
+        </div>
+    </div>
+</div>
+    <script src="script.js"></script>   
+    
+</body>
+</html>

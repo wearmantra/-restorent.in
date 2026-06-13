@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Shree Dosaram</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0a0a0a; color: white; padding: 40px 5%; font-family: 'Poppins', sans-serif; }
+        .checkout-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .box { background: #141414; padding: 30px; border-radius: 20px; border: 1px solid #222; }
+        .item-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #222; }
+        .gold-text { color: #ffcc00; font-weight: 700; }
+        
+        /* Type Selector Styling */
+        .order-type-selector { display: flex; gap: 20px; margin-bottom: 30px; }
+        .type-option { 
+            flex: 1; text-align: center; padding: 15px; border: 1px solid #333; 
+            border-radius: 12px; cursor: pointer; transition: 0.3s; background: #000;
+        }
+        .type-option.active { border-color: #ffcc00; background: rgba(255, 204, 0, 0.1); }
+        .type-option i { display: block; font-size: 1.5rem; margin-bottom: 5px; color: #ffcc00; }
+        
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; color: #888; font-size: 0.9rem; }
+        .input-group input, textarea, select { 
+            width: 100%; background: #000; border: 1px solid #333; 
+            padding: 15px; color: #fff; border-radius: 10px; font-size: 1rem;
+        }
+        
+        .btn-order { 
+            width: 100%; background: #ffcc00; color: #000; padding: 20px; 
+            border: none; border-radius: 12px; font-weight: 800; cursor: pointer; 
+            font-size: 1.1rem; margin-top: 10px; transition: 0.3s;
+        }
+        .btn-order:hover { background: #fff; transform: translateY(-3px); }
+
+        #deliveryFields, #dineInFields { display: none; } /* Initially hidden */
+        .show { display: block !important; }
+    </style>
+</head>
+<body>
+
+    <div class="checkout-grid">
+        <div class="box">
+            <h2 class="gold-text" style="margin-bottom: 20px;">Order Information</h2>
+            
+            <label style="color:#888; font-size:0.9rem;">How would you like to eat?</label>
+            <div class="order-type-selector">
+                <div class="type-option active" id="btnHome" onclick="selectType('home')">
+                    <i class="fas fa-motorcycle"></i> Home Delivery
+                </div>
+                <div class="type-option" id="btnDine" onclick="selectType('dine')">
+                    <i class="fas fa-utensils"></i> Dine-In (Table)
+                </div>
+            </div>
+
+            <form id="finalOrderForm">
+                <div class="input-group">
+                    <label>Your Name</label>
+                    <input type="text" id="custName" placeholder="Enter full name" required>
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="custPhone" placeholder="Enter 10 digit number" required>
+                </div>
+
+                <div id="deliveryFields" class="show">
+                    <div class="input-group">
+                        <label>Delivery Address (In Indore)</label>
+                        <textarea id="custAddress" rows="3" placeholder="House no, Street, Landmark..."></textarea>
+                    </div>
+                </div>
+
+                <div id="dineInFields">
+                    <div class="input-group">
+                        <label>Table Number</label>
+                        <select id="tableNum">
+                            <option value="">Select Table</option>
+                            <option value="1">Table 1</option>
+                            <option value="2">Table 2</option>
+                            <option value="3">Table 3</option>
+                            <option value="4">Table 4</option>
+                            <option value="5">Table 5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-order">Confirm & Place Order</button>
+            </form>
+        </div>
+
+        <div class="box" style="height: fit-content;">
+            <h2 class="gold-text">Order Summary</h2>
+            <div id="summaryItems">
+                </div>
+            <div style="margin-top:20px; border-top:2px dashed #333; padding-top:20px;">
+                <div style="display:flex; justify-content:space-between; font-size:1.5rem;">
+                    <span>Total Amount</span>
+                    <span id="finalTotal" class="gold-text">₹0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentOrderType = 'home';
+
+        function selectType(type) {
+            currentOrderType = type;
+            // Update UI Buttons
+            document.getElementById('btnHome').classList.toggle('active', type === 'home');
+            document.getElementById('btnDine').classList.toggle('active', type === 'dine');
+            
+            // Show/Hide Fields
+            document.getElementById('deliveryFields').classList.toggle('show', type === 'home');
+            document.getElementById('dineInFields').classList.toggle('show', type === 'dine');
+
+            // Handle Required Attributes
+            document.getElementById('custAddress').required = (type === 'home');
+            document.getElementById('tableNum').required = (type === 'dine');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedCart = localStorage.getItem('shreeDosaramCart');
+            if (!savedCart || JSON.parse(savedCart).length === 0) {
+                alert("Cart khali hai!");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const cart = JSON.parse(savedCart);
+            const container = document.getElementById('summaryItems');
+            let total = 0;
+
+            container.innerHTML = cart.map(item => {
+                total += (item.price * item.qty);
+                return `
+                    <div class="item-row">
+                        <div>
+                            <strong>${item.name}</strong>
+                            <p style="font-size:0.8rem; color:#888;">Qty: ${item.qty}</p>
+                        </div>
+                        <span class="gold-text">₹${item.price * item.qty}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('finalTotal').innerText = '₹' + total;
+        });
+
+        document.getElementById('finalOrderForm').onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('custName').value;
+            const detail = currentOrderType === 'home' ? 'Home Delivery' : 'Table No. ' + document.getElementById('tableNum').value;
+            
+            alert(`Order Placed for ${detail}!\nThank you ${name}. Shree Dosaram team is preparing your food.`);
+            
+            localStorage.removeItem('shreeDosaramCart');
+            window.location.href = 'index.html';
+
+        };
+        document.getElementById('finalOrderForm').onsubmit = (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('custName').value;
+    const phone = document.getElementById('custPhone').value;
+    const type = currentOrderType;
+    const addressOrTable = type === 'home' ? document.getElementById('custAddress').value : document.getElementById('tableNum').value;
+    const total = document.getElementById('finalTotal').innerText;
+    const cart = JSON.parse(localStorage.getItem('shreeDosaramCart'));
+
+    // Naya order object
+    const newOrder = {
+        id: Date.now(),
+        customerName: name,
+        customerPhone: phone,
+        orderType: type,
+        location: addressOrTable,
+        items: cart,
+        totalAmount: total,
+        status: 'Pending',
+        time: new Date().toLocaleTimeString()
+    };
+
+    // Purane orders fetch karo aur naya add karo
+    let allOrders = JSON.parse(localStorage.getItem('shreeDosaramOrders')) || [];
+    allOrders.push(newOrder);
+    localStorage.setItem('shreeDosaramOrders', JSON.stringify(allOrders));
+
+    alert(`Order Placed Successfully!`);
+    localStorage.removeItem('shreeDosaramCart');
+    window.location.href = 'index.html';
+};
+    </script>
+</body>
+</html>
